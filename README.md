@@ -29,6 +29,20 @@ This project is a complete Student Enrollment Form that integrates with **JsonPo
   - `PUT`: For saving new student records.
   - `UPDATE`: For modified existing records.
 
+## 🖼️ Illustrations
+
+### 1. Student Enrollment Form (Blank)
+![Form Blank](screenshots/form_blank.png)
+
+### 2. Existing Record Detection (Update Mode)
+![Form Filled](screenshots/form_filled.png)
+
+### 3. Data Persistence Confirmation
+![Save Success](screenshots/save_success.png)
+
+### 4. JsonPowerDB Dashboard (Data View)
+![Database View](screenshots/database_view.png)
+
 ## 🛠️ Technology Stack
 
 - **Frontend:** HTML5, CSS3, JavaScript
