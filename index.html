@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Enrollment System | SCHOOL-DB</title>
+
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 4.5 -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <!-- jQuery -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+    <!-- JsonPowerDB Commons Lib -->
+    <script src="https://login2explore.com/jpdb/resources/js/0.0.3/jpdb-commons.js"></script>
+
+    <style>
+        :root {
+            --primary-indigo: #6366f1;
+            --primary-purple: #a855f7;
+            --dark-bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--dark-bg);
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.15) 0%, transparent 40%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            padding: 20px;
+            margin: 0;
+        }
+
+        .main-wrapper {
+            width: 100%;
+            max-width: 650px;
+            perspective: 1000px;
+        }
+
+        .enrollment-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) rotateX(-5deg);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) rotateX(0);
+            }
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header-section i {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary-indigo), var(--primary-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .header-section h2 {
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            margin-bottom: 5px;
+        }
+
+        .header-section p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .form-control {
+            background: rgba(15, 23, 42, 0.6) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-radius: 12px !important;
+            color: white !important;
+            padding: 12px 14px 12px 40px !important;
+            height: auto !important;
+            transition: all 0.3s ease !important;
+        }
+
+        .form-control:focus {
+            background: rgba(15, 23, 42, 0.8) !important;
+            border-color: var(--primary-indigo) !important;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2) !important;
+        }
+
+        .form-control:disabled {
+            background: rgba(15, 23, 42, 0.2) !important;
+            border-color: rgba(255, 255, 255, 0.05) !important;
+            color: #475569 !important;
+            cursor: not-allowed !important;
+        }
+
+        .btn-group-custom {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .btn-save {
+            background: #10b981;
+            color: white;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-update {
+            background: #f59e0b;
+            color: white;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-reset {
+            background: #64748b;
+            color: white;
+            box-shadow: 0 4px 14px rgba(100, 116, 139, 0.3);
+        }
+
+        .btn-action:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .btn-action:disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .badge-status {
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: none;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        .badge-new {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .badge-existing {
+            background: rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+        }
+
+        /* Custom Date Picker */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            opacity: 0.5;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body onload="resetForm()">
+
+    <div class="main-wrapper">
+        <div class="enrollment-card">
+            <div class="header-section">
+                <i class="fas fa-graduation-cap"></i>
+                <h2>Student Enrollment</h2>
+                <p>SCHOOL-DB Management System</p>
+            </div>
+
+            <form id="studentForm">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Roll Number <span id="rollStatus"
+                                    class="badge-status"></span></label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-id-badge"></i>
+                                <input type="text" id="rollNo" class="form-control" placeholder="101"
+                                    onblur="validateRollNo()">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="fullName" class="form-control" placeholder="Enter Full Name">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Class</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-chalkboard"></i>
+                                <input type="text" id="stuClass" class="form-control" placeholder="e.g. FYBCA">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Birth Date</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-calendar-day"></i>
+                                <input type="date" id="birthDate" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Address</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <input type="text" id="address" class="form-control" placeholder="Permanent Home Address">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Enrollment Date</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-calendar-check"></i>
+                        <input type="date" id="enrollDate" class="form-control">
+                    </div>
+                </div>
+
+                <div class="btn-group-custom">
+                    <button type="button" id="saveBtn" class="btn-action btn-save" onclick="saveData()">
+                        <i class="fas fa-plus"></i> Save
+                    </button>
+                    <button type="button" id="updateBtn" class="btn-action btn-update" onclick="updateData()">
+                        <i class="fas fa-sync"></i> Update
+                    </button>
+                    <button type="button" id="resetBtn" class="btn-action btn-reset" onclick="resetForm()">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const connToken = "90935287|-31949235858503169|90958084";
+        const dbName = "SCHOOL-DB";
+        const relName = "STUDENT-TABLE";
+
+        var recordNumber = "";
+
+        /**
+         * INITIALIZATION: Step 1 & 2
+         * "On page load or any control button click, an empty form will be displayed 
+         * and the cursor will remain at the first input field... 
+         * All other fields and buttons should be disabled at this time."
+         */
+        function resetForm() {
+            // Reset fields
+            $("#studentForm")[0].reset();
+            $("#rollStatus").hide().removeClass("badge-new badge-existing");
+
+            // Enable Primary Key, Disable others
+            $("#rollNo").prop("disabled", false);
+            $("#fullName, #stuClass, #birthDate, #address, #enrollDate").prop("disabled", true);
+
+            // Disable all buttons initially
+            $("#saveBtn, #updateBtn, #resetBtn").prop("disabled", true);
+
+            // Focus on Primary Key
+            $("#rollNo").focus();
+            recordNumber = "";
+        }
+
+        /**
+         * VALIDATE PRIMARY KEY: Logic for New vs Existing
+         */
+        function validateRollNo() {
+            var rollNo = $("#rollNo").val().trim();
+            if (rollNo === "") {
+                return;
+            }
+
+            // Create GET_BY_KEY Request
+            var getRequest = createGET_BY_KEYRequest(connToken, dbName, relName, JSON.stringify({ "Roll-No": rollNo }));
+
+            jQuery.ajaxSetup({ async: false });
+            var resultObj = executeCommandAtGivenBaseUrl(getRequest, "http://api.login2explore.com:5577", "/api/irl");
+            jQuery.ajaxSetup({ async: true });
+
+            if (resultObj.status === 400) {
+                // CASE: NEW RECORD
+                handleNewRecordState();
+            } else if (resultObj.status === 200) {
+                // CASE: EXISTING RECORD
+                var data = JSON.parse(resultObj.data);
+                recordNumber = data.rec_no;
+                fillForm(data.record);
+                handleExistingRecordState();
+            }
+        }
+
+        function handleNewRecordState() {
+            $("#rollStatus").text("NEW").addClass("badge-new").show();
+
+            // Enable fields & specific buttons
+            $("#fullName, #stuClass, #birthDate, #address, #enrollDate").prop("disabled", false);
+            $("#saveBtn").prop("disabled", false);
+            $("#resetBtn").prop("disabled", false);
+            $("#updateBtn").prop("disabled", true);
+
+            $("#fullName").focus();
+        }
+
+        function handleExistingRecordState() {
+            $("#rollStatus").text("EXISTS").addClass("badge-existing").show();
+
+            // Disable Primary Key, Enable others
+            $("#rollNo").prop("disabled", true);
+            $("#fullName, #stuClass, #birthDate, #address, #enrollDate").prop("disabled", false);
+
+            // Enable specific buttons
+            $("#updateBtn").prop("disabled", false);
+            $("#resetBtn").prop("disabled", false);
+            $("#saveBtn").prop("disabled", true);
+
+            $("#fullName").focus();
+        }
+
+        function fillForm(record) {
+            var data = (typeof record === 'string') ? JSON.parse(record) : record;
+            $("#fullName").val(data["Full-Name"]);
+            $("#stuClass").val(data["Class"]);
+            $("#birthDate").val(data["Birth-Date"]);
+            $("#address").val(data["Address"]);
+            $("#enrollDate").val(data["Enrollment-Date"]);
+        }
+
+        /**
+         * VALIDATE DATA ENTRY
+         * "Check that the data should be valid i.e. no empty fields."
+         */
+        function validateFormData() {
+            var data = {
+                "Roll-No": $("#rollNo").val().trim(),
+                "Full-Name": $("#fullName").val().trim(),
+                "Class": $("#stuClass").val().trim(),
+                "Birth-Date": $("#birthDate").val().trim(),
+                "Address": $("#address").val().trim(),
+                "Enrollment-Date": $("#enrollDate").val().trim()
+            };
+
+            for (var key in data) {
+                if (data[key] === "") {
+                    alert(key + " is required!");
+                    // Focus on the missing field
+                    if (key === "Full-Name") $("#fullName").focus();
+                    else if (key === "Class") $("#stuClass").focus();
+                    return "";
+                }
+            }
+            return JSON.stringify(data);
+        }
+
+        /**
+         * SAVE DATA
+         */
+        function saveData() {
+            var jsonStr = validateFormData();
+            if (jsonStr === "") return;
+
+            var putReq = createPUTRequest(connToken, jsonStr, dbName, relName);
+            jQuery.ajaxSetup({ async: false });
+            var result = executeCommandAtGivenBaseUrl(putReq, "http://api.login2explore.com:5577", "/api/iml");
+            jQuery.ajaxSetup({ async: true });
+
+            if (result.status === 200) {
+                alert("Data saved successfully!");
+                resetForm();
+            } else {
+                alert("Error saving: " + result.message);
+            }
+        }
+
+        /**
+         * UPDATE DATA
+         */
+        function updateData() {
+            var jsonStr = validateFormData();
+            if (jsonStr === "") return;
+
+            var updateReq = createUPDATERecordRequest(connToken, jsonStr, dbName, relName, recordNumber);
+            jQuery.ajaxSetup({ async: false });
+            var result = executeCommandAtGivenBaseUrl(updateReq, "http://api.login2explore.com:5577", "/api/iml");
+            jQuery.ajaxSetup({ async: true });
+
+            if (result.status === 200) {
+                alert("Data updated successfully!");
+                resetForm();
+            } else {
+                alert("Error updating: " + result.message);
+            }
+        }
+    </script>
+</body>
+
+</html>
